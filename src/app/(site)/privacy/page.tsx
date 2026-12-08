@@ -10,6 +10,7 @@ export default function PrivacyPage() {
       title="Privacy"
       updated="22 November 2026"
       intro={`${BRAND.name} is a portfolio project that shows how an AI customer-support assistant can work. Please don't enter real personal, customer or confidential business information. Use sample data.`}
+      related={{ href: "/terms", title: "Terms", blurb: "The simple rules for using the demo." }}
       sections={[
         {
           heading: "What we store",

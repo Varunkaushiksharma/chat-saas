@@ -2,31 +2,30 @@ import { ImageResponse } from "next/og";
 import { BRAND } from "@/lib/brand";
 
 // The picture shown when the link is shared in chat apps, LinkedIn, X and so on.
-export const alt = `${BRAND.name}: AI replies for your customer chats`;
+export const alt = `${BRAND.name}: an assistant that answers only from what you've taught it`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
-  const pill = (text: string, bg: string) => (
-    <div style={{ display: "flex", padding: "12px 26px", background: bg, border: "4px solid #111", borderRadius: 999, fontSize: 28, fontWeight: 700, color: "#111" }}>{text}</div>
+  const chip = (text: string, bg: string, color: string) => (
+    <div style={{ display: "flex", padding: "12px 24px", background: bg, color, borderRadius: 999, fontSize: 28, fontWeight: 600 }}>{text}</div>
   );
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#ffd60a", padding: 64, fontFamily: "sans-serif", color: "#111" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 46, fontWeight: 800 }}>
-          <div style={{ display: "flex", width: 62, height: 62, background: "#fff", border: "5px solid #111", borderRadius: 18, alignItems: "center", justifyContent: "center" }}>
-            <div style={{ display: "flex", width: 30, height: 22, background: "#111", borderRadius: 8 }} />
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#f7f8fa", padding: 72, fontFamily: "sans-serif", color: "#0b1020" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 40, fontWeight: 700 }}>
+          <div style={{ display: "flex", width: 56, height: 56, background: "#2b50ff", borderRadius: 16, alignItems: "center", justifyContent: "center" }}>
+            <div style={{ display: "flex", width: 28, height: 20, background: "#fff", borderRadius: 7 }} />
           </div>
           {BRAND.name}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 92, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 }}>
-          <div style={{ display: "flex" }}>Reply to every customer,</div>
-          <div style={{ display: "flex", color: "#2b50ff" }}>even at 2 a.m.</div>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 84, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>
+          <div style={{ display: "flex" }}>An assistant that answers only</div>
+          <div style={{ display: "flex" }}>from what you&apos;ve taught it.</div>
         </div>
         <div style={{ display: "flex", gap: 16 }}>
-          {pill("AI chat for your website", "#fff")}
-          {pill("Answers only from your knowledge", "#2fe39a")}
-          {pill("Hands off to you", "#ff5ca8")}
+          {chip("Answered from your knowledge", "#dcfbec", "#0e9f6e")}
+          {chip("Handed to a human when unsure", "#fff1d0", "#b87503")}
         </div>
       </div>
     ),

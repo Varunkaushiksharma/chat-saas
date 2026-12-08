@@ -3,18 +3,18 @@ import { BRAND } from "@/lib/brand";
 
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 
-export function LogoMark({ size = 30 }: { size?: number }) {
+export function LogoMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 30 30" aria-hidden className="shrink-0">
-      <rect x="1.5" y="1.5" width="27" height="27" rx="8" fill="#ffd60a" stroke="#111" strokeWidth="2.5" />
-      <path d="M8.5 11A2.5 2.5 0 0 1 11 8.5h8A2.5 2.5 0 0 1 21.5 11v5A2.5 2.5 0 0 1 19 18.5h-4.5L11 22v-3.5h0A2.5 2.5 0 0 1 8.5 16z" fill="#111" />
+      <rect width="30" height="30" rx="8" fill="#2b50ff" />
+      <path d="M8.5 11A2.5 2.5 0 0 1 11 8.5h8A2.5 2.5 0 0 1 21.5 11v5A2.5 2.5 0 0 1 19 18.5h-4.5L11 22v-3.5h0A2.5 2.5 0 0 1 8.5 16z" fill="#fff" />
     </svg>
   );
 }
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-2 font-display text-xl font-extrabold tracking-tight", className)}>
+    <span className={cx("inline-flex items-center gap-2 font-display text-xl font-semibold tracking-tight", className)}>
       <LogoMark />
       {BRAND.name}
     </span>

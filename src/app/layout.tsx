@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { DM_Sans, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// Headings: Space Grotesk (modern, techy, great numbers). Body: DM Sans (clean and very readable).
-const dmSans = DM_Sans({ variable: "--font-dmsans", subsets: ["latin"] });
-const spaceGrotesk = Space_Grotesk({ variable: "--font-space", subsets: ["latin"] });
+// Headlines: Plus Jakarta Sans (clean, modern, friendly). Body: Geist (crisp and very readable).
+// To try another pair, change the two lines below and the --font-* names in globals.css.
+const body = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const display = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -21,9 +23,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${spaceGrotesk.variable} ${mono.variable} h-full antialiased`}
+      className={`${body.variable} ${display.variable} ${mono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-bg font-sans text-ink">{children}</body>
+      <body className="min-h-full bg-bg font-sans text-ink">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

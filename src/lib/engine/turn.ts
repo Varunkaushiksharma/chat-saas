@@ -1,7 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { answerQuestion } from "@/lib/engine/answer";
+import type { LeadSettings } from "@/lib/leads/config";
+import { detectLeadIntent } from "@/lib/leads/intent";
+import { buildLeadOffer, shouldOfferLead, type LeadOffer, type LeadState } from "@/lib/leads/offer";
 
-export type TurnResult = { reply: string; conversationId: string; handoff: boolean; confidence: number | null };
+export type TurnResult = { reply: string; conversationId: string; handoff: boolean; confidence: number | null; leadOffer?: LeadOffer };
 
 /**
  * One customer message -> saved conversation -> bot reply (or silence if a human has taken over).
@@ -11,15 +14,27 @@ export type TurnResult = { reply: string; conversationId: string; handoff: boole
 export async function runTurn(
   db: SupabaseClient,
   bot: { id: string; tenant_id: string },
-  opts: { message: string; conversationId?: string | null; channel: "web" | "test"; customerRef: string },
+  opts: {
+    message: string;
+    conversationId?: string | null;
+    channel: "web" | "test";
+    customerRef: string;
+    /** Lead-capture settings. Only the public widget passes this, so the dashboard Test chat never shows the form. */
+    lead?: LeadSettings;
+  },
 ): Promise<TurnResult> {
   // Find the conversation (it must belong to this bot) or start a new one
   let convId = opts.conversationId ?? null;
   let status = "bot";
+  let leadState: LeadState = "none";
+  let hasLead = false;
   if (convId) {
-    const { data: conv } = await db.from("conversations").select("id,status").eq("id", convId).eq("bot_id", bot.id).maybeSingle();
-    if (conv) status = conv.status;
-    else convId = null;
+    const { data: conv } = await db.from("conversations").select("id,status,lead_state,lead_id").eq("id", convId).eq("bot_id", bot.id).maybeSingle();
+    if (conv) {
+      status = conv.status;
+      leadState = (conv.lead_state ?? "none") as LeadState;
+      hasLead = Boolean(conv.lead_id);
+    } else convId = null;
   }
   if (!convId) {
     const { data: conv, error } = await db
@@ -47,9 +62,20 @@ export async function runTurn(
 
   await db.from("messages").insert({ conversation_id: convId, tenant_id: bot.tenant_id, role: "customer", content: opts.message });
 
+  // Offer to take the customer's details. At most once per chat, and it never blocks the chat.
+  const maybeOffer = async (handoffReason?: "rule" | "unsure"): Promise<LeadOffer | undefined> => {
+    if (!opts.lead) return undefined;
+    const ok = shouldOfferLead({ settings: opts.lead, leadState, hasLead, handoffReason, intentDetected: detectLeadIntent(opts.message) });
+    if (!ok) return undefined;
+    // Claim the offer in the database, so two quick messages can never both make it
+    const { data } = await db.from("conversations").update({ lead_state: "offered" }).eq("id", convId).eq("lead_state", "none").select("id");
+    return data?.length ? buildLeadOffer(opts.lead) : undefined;
+  };
+
   // Already handed to a human: the bot stays quiet
   if (status === "human") {
-    return { reply: "A team member will reply to you here soon.", conversationId: convId, handoff: true, confidence: null };
+    const leadOffer = await maybeOffer();
+    return { reply: "A team member will reply to you here soon.", conversationId: convId, handoff: true, confidence: null, leadOffer };
   }
 
   const result = await answerQuestion({ botId: bot.id, message: opts.message, history });
@@ -66,5 +92,6 @@ export async function runTurn(
     result.handoff ? db.from("conversations").update({ status: "human" }).eq("id", convId) : Promise.resolve(),
   ]);
 
-  return { reply: result.reply, conversationId: convId, handoff: result.handoff, confidence: result.confidence };
+  const leadOffer = await maybeOffer(result.handoff ? result.reason : undefined);
+  return { reply: result.reply, conversationId: convId, handoff: result.handoff, confidence: result.confidence, leadOffer };
 }

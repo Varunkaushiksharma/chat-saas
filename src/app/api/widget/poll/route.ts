@@ -1,19 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { leadSettingsFromBot } from "@/lib/leads/config";
+import { buildLeadOffer } from "@/lib/leads/offer";
 import { rateLimit } from "@/lib/ratelimit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { widgetCors } from "@/lib/widget-http";
 
 // Public endpoint: lets the widget show human-agent replies and restore history.
 const schema = z.object({ key: z.string().min(8).max(64), conversationId: z.string().uuid() });
 
-function cors(origin: string | null) {
-  return {
-    "Access-Control-Allow-Origin": origin ?? "*",
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-    Vary: "Origin",
-  };
-}
+const cors = (origin: string | null) => widgetCors(origin, "GET, OPTIONS");
 
 export async function OPTIONS(req: Request) {
   return new NextResponse(null, { status: 204, headers: cors(req.headers.get("origin")) });
@@ -32,13 +28,13 @@ export async function GET(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400, headers });
 
   const db = createAdminClient();
-  const { data: bot } = await db.from("bots").select("id").eq("public_key", parsed.data.key).maybeSingle();
+  const { data: bot } = await db.from("bots").select("id,lead_enabled,lead_trigger,lead_fields,lead_message").eq("public_key", parsed.data.key).maybeSingle();
   if (!bot) return NextResponse.json({ error: "Unknown bot" }, { status: 404, headers });
 
   // Conversation must belong to this bot (the key alone is not enough to read others)
   const { data: conv } = await db
     .from("conversations")
-    .select("id,status")
+    .select("id,status,lead_state")
     .eq("id", parsed.data.conversationId)
     .eq("bot_id", bot.id)
     .maybeSingle();
@@ -51,5 +47,9 @@ export async function GET(req: Request) {
     .order("created_at", { ascending: true })
     .limit(100);
 
-  return NextResponse.json({ status: conv.status, messages: messages ?? [] }, { headers });
+  // If the offer was made but not answered yet (for example the visitor reloaded the page), show it again
+  const settings = leadSettingsFromBot(bot);
+  const leadOffer = conv.lead_state === "offered" && settings.enabled ? buildLeadOffer(settings) : null;
+
+  return NextResponse.json({ status: conv.status, messages: messages ?? [], leadOffer }, { headers });
 }

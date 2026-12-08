@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <MotionProvider>
-      <div className="relative overflow-x-clip bg-white">
+      <div className="relative overflow-x-clip bg-card text-ink">
         {/* usePathname() inside the header reads the URL at request time, so it sits behind Suspense */}
         <Suspense fallback={<div className="h-[73px] border-b-2 border-transparent" />}>
           <SiteHeader />

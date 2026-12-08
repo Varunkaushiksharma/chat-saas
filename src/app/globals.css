@@ -1,28 +1,35 @@
 @import "tailwindcss";
 
 /*
- * Pop palette: flat, vivid colours, thick ink outlines, hard offset shadows. No gradients.
- * Change a token here and the whole app follows.
+ * Design tokens. Blue is the one action colour. Green and amber are reserved for real product
+ * states: green = answered from your knowledge, amber = handed to a person. No gradients.
+ * The old --color-pop-* names are kept (as soft tints) so the dashboard keeps working.
  */
-@theme inline {
-  --color-ink: #111111;
-  --color-bg: #f7f5ef;
+@theme {
+  --color-ink: #0b1020;
+  --color-night: #0b1020;
+  --color-bg: #f7f8fa;
   --color-card: #ffffff;
-  --color-muted: #55534d;
-  --color-line: #e6e8ee;
+  --color-muted: #5b6270;
+  --color-line: #e3e6ec;
   --color-app: #f4f5f8;
 
   --color-brand: #2b50ff;
-  --color-brand-dark: #1b38d9;
-  --color-brand-soft: #e4eaff;
+  --color-brand-dark: #1c39d6;
+  --color-brand-soft: #e8edff;
 
-  --color-accent: #00c98d;
-  --color-accent-soft: #d3f8ea;
+  --color-ok: #0e9f6e;
+  --color-ok-soft: #dcfbec;
+  --color-handoff: #b87503;
+  --color-handoff-soft: #fff1d0;
 
-  --color-pop-yellow: #ffd60a;
-  --color-pop-pink: #ff5ca8;
-  --color-pop-orange: #ff7a2f;
-  --color-pop-green: #2fe39a;
+  --color-accent: #0e9f6e;
+  --color-accent-soft: #dcfbec;
+
+  --color-pop-yellow: #fde7a1;
+  --color-pop-pink: #fbd5e4;
+  --color-pop-orange: #fdddc4;
+  --color-pop-green: #bff1d8;
   --color-pop-blue: #2b50ff;
 
   --color-warn: #8a5a00;
@@ -30,8 +37,11 @@
   --color-danger: #d93a1f;
   --color-danger-soft: #ffe6df;
 
-  --font-sans: var(--font-dmsans);
-  --font-display: var(--font-space);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-jakarta);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -40,10 +50,29 @@
   --shadow-lift: 0 2px 4px rgba(16, 24, 40, 0.06), 0 18px 36px -14px rgba(16, 24, 40, 0.2);
 
   --animate-float: float 6s ease-in-out infinite;
+  --animate-blink: blink 1s steps(2, start) infinite;
+  --animate-drift-a: drift-a 18s ease-in-out infinite;
+  --animate-drift-b: drift-b 22s ease-in-out infinite;
+  --animate-pulse-dot: pulse-dot 1.8s ease-in-out infinite;
   --animate-spin-slow: spin 14s linear infinite;
   --animate-wiggle: wiggle 3.2s ease-in-out infinite;
   --animate-ring: ring 2.2s ease-out infinite;
 
+  @keyframes drift-a {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(60px, 40px) scale(1.12); }
+  }
+  @keyframes drift-b {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-70px, 50px) scale(1.15); }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+  @keyframes blink {
+    to { visibility: hidden; }
+  }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-12px); }
@@ -66,7 +95,7 @@ html {
 /* Thin, flat scrollbars everywhere (page, chat panels, inbox) */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #111111 transparent;
+  scrollbar-color: #c4c9d4 transparent;
 }
 ::-webkit-scrollbar {
   width: 7px;
@@ -76,7 +105,7 @@ html {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #111111;
+  background: #c4c9d4;
   border-radius: 999px;
 }
 
@@ -86,8 +115,14 @@ body {
 }
 
 ::selection {
-  background: var(--color-pop-yellow);
+  background: var(--color-brand-soft);
   color: var(--color-ink);
+}
+
+/* Quiet dotted paper for hero and section backgrounds */
+.bg-dots {
+  background-image: radial-gradient(#d5d9e2 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 /* Respect users who ask for less motion */
@@ -99,4 +134,77 @@ body {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
+}
+
+
+/* ===== Dark marketing theme: flips the tokens for everything inside it ===== */
+.theme-dark {
+  color-scheme: dark;
+  --color-bg: #05070d;
+  --color-card: #0c101a;
+  --color-ink: #eef1f8;
+  --color-muted: #97a1b6;
+  --color-line: #1d2335;
+  --color-brand: #4d6dff;
+  --color-brand-dark: #3a57e6;
+  --color-brand-soft: #141d45;
+  --color-ok: #34d399;
+  --color-ok-soft: #0e2f25;
+  --color-handoff: #fbbf24;
+  --color-handoff-soft: #33270a;
+  --color-danger: #fb7185;
+  --color-danger-soft: #3a141b;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 40px 90px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+.theme-dark .bg-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+}
+
+/* Faint grid that fades out toward the edges */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 25%, transparent 75%);
+}
+
+/* Card with a soft light that follows the mouse (--mx / --my are set from JS) */
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(77, 109, 255, 0.18), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.spot:hover::before {
+  opacity: 1;
+}
+
+/* Primary button with a soft shine that sweeps across every few seconds */
+.shine-btn {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-brand);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2), 0 10px 24px -10px rgba(43, 80, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: background 0.2s, transform 0.15s;
+}
+.shine-btn:hover {
+  background: var(--color-brand-dark);
+}
+.shine-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: shine 4.5s ease-in-out infinite;
+}
+@keyframes shine {
+  0%, 55% { transform: translateX(-160%) skewX(-18deg); }
+  100% { transform: translateX(380%) skewX(-18deg); }
 }

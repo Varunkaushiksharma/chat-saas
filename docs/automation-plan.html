@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+</head><body style="margin:0">
+<title>Flows Automation Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+<style>
+/* Layout: one calm reading column with wide diagrams. Plan: neutral surfaces, one blue for actions, one colour per node kind. */
+:root {
+  --bg: #f6f7fa;
+  --surface: #ffffff;
+  --ink: #0b1020;
+  --muted: #5b6270;
+  --line: #e1e4ec;
+  --brand: #2b50ff;
+  --brand-soft: #e8edff;
+  --ok: #0e9f6e;
+  --ok-soft: #dcfbec;
+  --warn: #b87503;
+  --warn-soft: #fff1d0;
+  --c-trigger: #2b50ff;
+  --c-logic: #c27f04;
+  --c-data: #6b7487;
+  --c-ai: #0e9f6e;
+  --c-action: #0b8fc9;
+  --code-bg: #0f1424;
+  --code-ink: #dfe5f5;
+  --code-key: #8fb0ff;
+  --code-str: #7ee0b5;
+  --font-body: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Plus Jakarta Sans", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0d16; --surface: #121726; --ink: #eef1f8; --muted: #9aa3b8; --line: #232a3d;
+    --brand: #6b86ff; --brand-soft: #172150; --ok: #34d399; --ok-soft: #0e2f25; --warn: #fbbf24; --warn-soft: #33270a;
+    --c-trigger: #6b86ff; --c-logic: #f0b030; --c-data: #98a2b8; --c-ai: #34d399; --c-action: #38bdf8;
+    --code-bg: #0a0e1b; --code-ink: #dfe5f5; --code-key: #8fb0ff; --code-str: #7ee0b5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a0d16; --surface: #121726; --ink: #eef1f8; --muted: #9aa3b8; --line: #232a3d;
+  --brand: #6b86ff; --brand-soft: #172150; --ok: #34d399; --ok-soft: #0e2f25; --warn: #fbbf24; --warn-soft: #33270a;
+  --c-trigger: #6b86ff; --c-logic: #f0b030; --c-data: #98a2b8; --c-ai: #34d399; --c-action: #38bdf8;
+  --code-bg: #0a0e1b; --code-ink: #dfe5f5; --code-key: #8fb0ff; --code-str: #7ee0b5;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+  padding-block: 0 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1080px; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.08; letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; }
+h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+p { margin: 0; }
+.lead { color: var(--muted); font-size: 1.05rem; max-width: 62ch; }
+a { color: var(--brand); }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+
+/* header */
+.top { padding-block: 56px 36px; border-bottom: 1px solid var(--line); }
+.status { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+.top h1 { margin-top: 18px; max-width: 18ch; }
+.top .lead { margin-top: 16px; }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; }
+.nav a { white-space: nowrap; text-decoration: none; color: var(--muted); font-size: 13.5px; padding: 6px 12px; border-radius: 8px; }
+.nav a:hover { background: var(--surface); color: var(--ink); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+
+section { padding-block: 56px 8px; scroll-margin-top: 56px; }
+section > .head { display: grid; gap: 10px; margin-bottom: 28px; }
+
+/* shared cards */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.grid { display: grid; gap: 14px; }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) { .cols-2, .cols-3 { grid-template-columns: minmax(0, 1fr); } }
+.small { font-size: 13.5px; color: var(--muted); }
+.tag { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.plain { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+
+/* the node card: the one visual the whole tool is built from */
+.cat-trigger { --cc: var(--c-trigger); } .cat-logic { --cc: var(--c-logic); } .cat-data { --cc: var(--c-data); }
+.cat-ai { --cc: var(--c-ai); } .cat-action { --cc: var(--c-action); }
+.node {
+  display: flex; gap: 12px; align-items: flex-start; position: relative; min-width: 0;
+  border: 1.5px solid color-mix(in srgb, var(--cc) 45%, var(--surface));
+  background: color-mix(in srgb, var(--cc) 8%, var(--surface));
+  border-radius: 14px; padding: 12px 14px; width: 100%;
+}
+.node .ico { flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--cc); color: #fff; display: grid; place-items: center; }
+.node .ico svg { width: 19px; height: 19px; }
+.node .txt { min-width: 0; }
+.node .name { font-weight: 600; font-size: 14px; line-height: 1.3; }
+.node .kind { font-size: 12px; color: var(--cc); font-weight: 600; }
+.node .sum { margin-top: 3px; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.node .ok { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--surface); }
+.node .dot { position: absolute; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: var(--cc); border: 2px solid var(--surface); }
+.node .dot.l { left: -6px; } .node .dot.r { right: -6px; }
+
+/* idea overview */
+.lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+@media (max-width: 860px) { .lanes { grid-template-columns: minmax(0, 1fr); } }
+.lane { display: grid; gap: 10px; align-content: start; }
+.lane > h3 { display: flex; align-items: center; gap: 8px; }
+.lane > p { font-size: 13.5px; color: var(--muted); margin-bottom: 4px; }
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 860px) { .notes { grid-template-columns: minmax(0, 1fr); } }
+.notes .card h3 { margin-bottom: 6px; }
+
+/* anatomy */
+.anatomy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .anatomy { grid-template-columns: minmax(0, 1fr); } }
+.legend { display: grid; gap: 12px; margin-top: 18px; padding: 0; list-style: none; }
+.legend li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; font-size: 14px; }
+.legend b { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 12px; display: grid; place-items: center; }
+.stage { background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px dashed var(--line); border-radius: 14px; padding: 36px 28px; display: grid; gap: 22px; justify-items: center; background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 20px 20px; }
+.stage .node { max-width: 300px; }
+.panel { border: 1px solid var(--line); background: var(--surface); border-radius: 16px; box-shadow: 0 18px 40px -24px rgba(11, 16, 32, 0.35); overflow: hidden; }
+.panel header { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.panel header .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--c-action); color: #fff; display: grid; place-items: center; }
+.panel header .ico svg { width: 18px; height: 18px; }
+.panel .body { padding: 16px; display: grid; gap: 14px; }
+.field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; }
+.box { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; background: var(--bg); min-height: 38px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--brand-soft); color: var(--brand); border-radius: 7px; padding: 1px 8px; font-size: 12.5px; font-weight: 500; }
+button.chip { border: 0; cursor: pointer; font-family: inherit; }
+button.chip:hover { background: var(--brand); color: #fff; }
+button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.conn { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; }
+.picker { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 10px; display: grid; gap: 6px; }
+.picker .row { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 13px; padding: 2px 4px; }
+.picker .row span:last-child { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker .hint { font-size: 12px; color: var(--muted); }
+
+/* worked example */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px; align-items: stretch; margin-top: 8px; }
+@media (max-width: 1000px) { .flow { grid-template-columns: minmax(0, 1fr); gap: 34px; max-width: 520px; } }
+.step { display: grid; gap: 12px; align-content: start; position: relative; min-width: 0; }
+.step:not(:last-child)::after { content: ""; position: absolute; top: 28px; right: -22px; width: 18px; height: 2px; background: var(--line); }
+@media (max-width: 1000px) { .step:not(:last-child)::after { top: auto; bottom: -26px; right: auto; left: 50%; width: 2px; height: 18px; } }
+.step .num { font-size: 12px; font-weight: 600; color: var(--muted); }
+pre.data { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 12px 14px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55; overflow-x: auto; white-space: pre; }
+.k { color: var(--code-key); } .s { color: var(--code-str); }
+.caption { font-size: 12.5px; color: var(--muted); }
+.branch { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13.5px; color: var(--muted); }
+.mini { display: grid; gap: 14px; }
+.mini .flowline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mini .flowline .node { width: auto; flex: 1 1 180px; max-width: 260px; }
+.arrow { color: var(--muted); font-size: 18px; }
+
+/* catalogue */
+.cat { margin-top: 30px; }
+.cat:first-of-type { margin-top: 0; }
+.cat > h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.cat > h3 i { width: 12px; height: 12px; border-radius: 4px; background: var(--cc); }
+.cat > .small { margin-bottom: 12px; }
+.table { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow-x: auto; }
+.table table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13.5px; }
+.table th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12.5px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.table td { padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+.table tr:first-child td { border-top: 0; }
+.table td:first-child { font-weight: 600; white-space: nowrap; }
+.table td.setup { color: var(--muted); }
+
+/* items */
+.items { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr); gap: 10px; align-items: center; }
+@media (max-width: 860px) { .items { grid-template-columns: minmax(0, 1fr); } .items .arrow { text-align: center; transform: rotate(90deg); } }
+.rows { display: grid; gap: 6px; }
+.rowitem { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 7px 11px; font-size: 13px; display: flex; justify-content: space-between; gap: 10px; }
+.rowitem.hot { border-color: var(--ok); background: var(--ok-soft); }
+.rowitem.cold { opacity: 0.6; }
+
+/* architecture */
+.arch { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr); gap: 8px; align-items: stretch; }
+@media (max-width: 960px) { .arch { grid-template-columns: minmax(0, 1fr); } .arch .arrow { text-align: center; transform: rotate(90deg); } }
+.arch .card { padding: 16px; display: grid; gap: 8px; align-content: start; }
+.arch ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; display: grid; gap: 4px; }
+.arch .arrow { align-self: center; }
+
+/* phases */
+.phases { display: grid; gap: 14px; }
+.phase { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 18px; }
+.phase .n { width: 44px; height: 44px; border-radius: 12px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; }
+.phase .card { display: grid; gap: 10px; }
+.phase ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
+.phase .after { border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+.phase .after b { color: var(--ok); }
+@media (max-width: 560px) { .phase { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+
+/* keep / change */
+.keep ul, .change ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; }
+
+/* decisions */
+.dec { display: grid; gap: 10px; }
+.dec .opts { display: grid; gap: 8px; }
+.opt { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; display: grid; gap: 2px; }
+.opt.rec { border-color: var(--brand); background: var(--brand-soft); }
+.opt b { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="top">
+  <div class="wrap">
+    <span class="status"><i></i> On hold: paused to focus on the chatbot</span>
+    <h1>Flows: a simple automation builder</h1>
+    <p class="lead">A separate product from the chatbot. People connect a trigger to a few steps, and the workflow runs by itself: a website order arrives, an AI writes a reply, an email goes out and a row lands in a sheet. The chatbot is one of the things it can start from or talk to, never the base of it.</p>
+    <p style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px"><span class="tag">For small business owners</span><span class="tag plain">Portfolio first, real users next</span><span class="tag plain">Same look as Replyly</span></p>
+  </div>
+</div>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+  <a href="#idea">The idea</a><a href="#nodes">What a node looks like</a><a href="#example">Data flow example</a><a href="#recipes">Recipes</a><a href="#templates">Templates</a><a href="#catalogue">All nodes</a>
+  <a href="#items">How data moves</a><a href="#connections">Connections</a><a href="#engine">How it runs</a><a href="#phases">Build order</a><a href="#later">Later</a><a href="#reuse">Keep and change</a><a href="#decisions">Decisions</a>
+</div></nav>
+
+<div class="wrap">
+
+<section id="idea">
+  <div class="head">
+    <h2>The idea in one picture</h2>
+    <p class="lead">Every workflow has three kinds of parts. A trigger starts it, the middle steps decide and reshape data, and actions do the work in other apps.</p>
+  </div>
+  <div class="lanes" id="lanes"></div>
+  <div class="notes">
+    <div class="card"><h3>Easy for non-technical people</h3><p class="small">Plain names like “Send email”, forms instead of code, a button to connect an account, and a picker that inserts data with one click.</p></div>
+    <div class="card"><h3>The chatbot is one app</h3><p class="small">“Chat handed to a human” is one trigger. “Ask my chatbot” is one step. Nothing else in Flows depends on the chatbot.</p></div>
+    <div class="card"><h3>AI is a normal step</h3><p class="small">One built-in AI step, powered by Gemini by default, that can write text, sort a message, or pull fields out of text.</p></div>
+  </div>
+</section>
+
+<section id="nodes">
+  <div class="head">
+    <h2>What a node looks like</h2>
+    <p class="lead">Every step is the same kind of card, so people learn it once. Click a step and its settings slide in from the right. Try the data chips on the right.</p>
+  </div>
+  <div class="anatomy">
+    <div>
+      <div class="stage" aria-label="Example node on the canvas">
+        <div style="width:100%;max-width:300px;position:relative">
+          <div class="node cat-action"><span class="dot l"></span><span class="dot r"></span><span class="ok">✓</span>
+            <span class="ico" data-icon="mail"></span>
+            <div class="txt"><div class="name">Confirm to customer</div><div class="kind">Send email</div><div class="sum">To asha@example.com · Subject “Thanks for your order”</div></div>
+          </div>
+        </div>
+      </div>
+      <ul class="legend">
+        <li><b>1</b><span><strong>Icon and colour</strong> tell you the kind: blue trigger, amber logic, grey data, green AI, sky action.</span></li>
+        <li><b>2</b><span><strong>A name you choose</strong> and the app it uses, in plain words.</span></li>
+        <li><b>3</b><span><strong>A one-line summary</strong> of the settings, so you can read the whole flow without opening anything.</span></li>
+        <li><b>4</b><span><strong>A tick or a warning</strong> from the last test, so you see what worked and what broke.</span></li>
+        <li><b>5</b><span><strong>Dots on the sides</strong> connect steps. A branching step gets one dot per outcome, like yes and no.</span></li>
+      </ul>
+    </div>
+
+    <div class="panel" aria-label="Settings panel example">
+      <header><span class="ico" data-icon="mail"></span><div><div style="font-weight:600">Send email</div><div class="small">Sends an email from your account</div></div></header>
+      <div class="body">
+        <div class="field"><label>Account</label><div class="conn"><span>Gmail · asha.shop@gmail.com</span><span class="tag ok">Connected</span></div></div>
+        <div class="field"><label>To</label><div class="box"><span class="chip">Order ▸ customer.email</span></div></div>
+        <div class="field"><label>Subject</label><div class="box">Thanks for your order, <span class="chip">Order ▸ customer.name</span></div></div>
+        <div class="field"><label>Message</label><div class="box" id="msgbox" style="min-height:74px;align-items:flex-start"><span>Hi there,</span></div></div>
+        <div class="picker">
+          <div class="hint">Data from earlier steps. Click to add it to the message.</div>
+          <div class="row"><button class="chip" type="button" data-ins="Order ▸ customer.name">Order ▸ customer.name</button><span>Asha Rao</span></div>
+          <div class="row"><button class="chip" type="button" data-ins="Order ▸ total">Order ▸ total</button><span>6400</span></div>
+          <div class="row"><button class="chip" type="button" data-ins="AI ▸ text">AI ▸ text</button><span>Thank you, Asha! Your order…</span></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag">Test this step</span><span class="tag plain">Rename</span><span class="tag plain">Delete</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="card"><h3>Sample data, not guesses</h3><p class="small">After you test a trigger or step once, its real output becomes the list in the picker. You pick fields from data you have seen.</p></div>
+    <div class="card"><h3>Test one step at a time</h3><p class="small">Every step has a “Test this step” button, so you fix problems early instead of after running the whole workflow.</p></div>
+    <div class="card"><h3>Problems are shown on the step</h3><p class="small">A red mark on the step and a plain message, such as “Choose an account” or “To is empty”. Clicking the message jumps to the step.</p></div>
+  </div>
+</section>
+
+<section id="example">
+  <div class="head">
+    <h2>Example: a website order</h2>
+    <p class="lead">A shop's website calls a private address whenever someone places an order. This is the workflow they build, and the data each step hands to the next.</p>
+  </div>
+  <div class="flow" id="flow"></div>
+  <div class="branch"><span class="tag warn">If “no”</span><span>The AI step is skipped and a standard confirmation email is sent instead.</span></div>
+
+  <div class="head" style="margin-top:48px"><h3 style="font-size:1.2rem">Two more examples</h3></div>
+  <div class="grid cols-2">
+    <div class="card mini"><h3>New lead in a Google Sheet</h3><div class="flowline" id="exB"></div><p class="small">Every few minutes Flows looks for new rows. The AI sorts each lead and only hot ones reach your phone.</p></div>
+    <div class="card mini"><h3>Chatbot hands a chat to a human</h3><div class="flowline" id="exC"></div><p class="small">The chatbot is just the trigger. The rest of the workflow works the same as any other.</p></div>
+  </div>
+</section>
+
+<section id="recipes">
+  <div class="head">
+    <h2>Recipes: start from something that works</h2>
+    <p class="lead">A small business owner will not build from a blank canvas. A Recipes page offers ready workflows for the jobs they came for. They pick one, connect an account and switch it on. Then they can open it and change anything.</p>
+  </div>
+  <div class="grid cols-2" id="recipeList"></div>
+  <div class="grid cols-3" style="margin-top:14px">
+    <div class="card"><h3>1. Pick a recipe</h3><p class="small">Cards in plain words: “Confirm every website order”, “Alert me about hot leads”.</p></div>
+    <div class="card"><h3>2. Connect what it needs</h3><p class="small">The recipe lists the accounts it uses, such as an email account, with a Connect button next to each.</p></div>
+    <div class="card"><h3>3. Switch it on</h3><p class="small">Test with sample data, then publish. Every recipe opens in the normal builder, so nothing is locked.</p></div>
+  </div>
+  <div class="head" style="margin-top:44px"><h3 style="font-size:1.2rem">Plain words in the screens</h3><p class="small">Technical names stay out of the way. The technical name appears in smaller text for people who want it.</p></div>
+  <div class="table"><table>
+    <thead><tr><th>Technical word</th><th>What people see</th></tr></thead>
+    <tbody>
+      <tr><td>Trigger</td><td>When this happens</td></tr>
+      <tr><td>Action</td><td>Then do this</td></tr>
+      <tr><td>Webhook</td><td>“When my website sends an order”, with “Advanced: call from another app” underneath</td></tr>
+      <tr><td>Connection</td><td>Account</td></tr>
+      <tr><td>Items</td><td>Entries, such as “3 new rows”</td></tr>
+      <tr><td>Run</td><td>Ran, with the time and a tick or a warning</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="templates">
+  <div class="head">
+    <h2>Templates: write the message once</h2>
+    <p class="lead">Subjects and messages can be saved as templates and picked in a node. Templates belong to the business, so every workflow can use them, and editing one updates them all.</p>
+  </div>
+  <div class="grid cols-2">
+    <div class="card" style="display:grid;gap:12px;align-content:start">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>Templates page</h3><span class="tag">New template</span></div>
+      <div class="conn"><span><strong>Order confirmation</strong><br><span class="small">Email · used in 2 workflows</span></span><span class="tag plain">Starter</span></div>
+      <div class="conn"><span><strong>Hot lead alert</strong><br><span class="small">Message · used in 1 workflow</span></span><span class="tag plain">Starter</span></div>
+      <div class="conn"><span><strong>Warm thank-you for big orders</strong><br><span class="small">AI instruction · used in 1 workflow</span></span><span class="tag plain">Yours</span></div>
+      <div class="field" style="margin-top:6px"><label>Subject</label><div class="box">Thanks for your order, <span class="chip">customer.name</span></div></div>
+      <div class="field"><label>Message</label><div class="box" style="min-height:64px;align-items:flex-start">Hi <span class="chip">customer.name</span>, your order of ₹<span class="chip">total</span> is confirmed.</div></div>
+      <p class="small">Three kinds: email, message (Telegram, Slack, later WhatsApp) and AI instruction. We ship a few starters, and people can copy and change them.</p>
+    </div>
+    <div class="panel">
+      <header><span class="ico" data-icon="mail"></span><div><div style="font-weight:600">Send email</div><div class="small">Settings</div></div></header>
+      <div class="body">
+        <div class="field"><label>Template</label><div class="conn"><span>Order confirmation</span><span class="small">Change</span></div><p class="small" style="margin-top:6px">Or write the message here instead.</p></div>
+        <div class="field"><label>Preview with your last test data</label><div class="box" style="display:block"><strong>Thanks for your order, Asha Rao</strong><br>Hi Asha Rao, your order of ₹6400 is confirmed.</div></div>
+        <div style="background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13.5px"><strong>One field is missing.</strong> This template uses <code>discount</code>, which the Webhook does not give. Add it to the webhook data, or remove it from the template.</div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="card"><h3>Warnings before running</h3><p class="small">If a template uses a field the workflow does not have, the step shows a warning with the field's name. Clicking it jumps to the step.</p></div>
+    <div class="card"><h3>Shared across the business</h3><p class="small">A template is not tied to one workflow. A template that is still in use cannot be deleted, and the message names the workflows that use it.</p></div>
+    <div class="card"><h3>Always a way out</h3><p class="small">Every message step can still be written by hand in the step for one-off cases.</p></div>
+  </div>
+</section>
+
+<section id="catalogue">
+  <div class="head">
+    <h2>All the nodes</h2>
+    <p class="lead">What we build, in what order, and what each one needs from the person using it. “Phase” points to the build order further down.</p>
+  </div>
+  <div id="catalogueBody"></div>
+</section>
+
+<section id="items">
+  <div class="head">
+    <h2>How data moves between steps</h2>
+    <p class="lead">Each step passes along a list of items, the way n8n does. A webhook gives one item. A sheet that has three new rows gives three. Every step after it runs once for each item, so “for each row” needs no extra setup.</p>
+  </div>
+  <div class="items">
+    <div><div class="small" style="margin-bottom:8px">Google Sheets: new rows (3 items)</div><div class="rows">
+      <div class="rowitem"><span>Meera · wants 200 notebooks</span><span class="small">row 12</span></div>
+      <div class="rowitem"><span>Dev · asking about prices</span><span class="small">row 13</span></div>
+      <div class="rowitem"><span>Sana · bulk order, urgent</span><span class="small">row 14</span></div>
+    </div></div>
+    <div class="arrow">→</div>
+    <div><div class="small" style="margin-bottom:8px">AI: sort the message (runs 3 times)</div><div class="rows">
+      <div class="rowitem hot"><span>Meera</span><span>hot</span></div>
+      <div class="rowitem cold"><span>Dev</span><span>cold</span></div>
+      <div class="rowitem hot"><span>Sana</span><span>hot</span></div>
+    </div></div>
+    <div class="arrow">→</div>
+    <div><div class="small" style="margin-bottom:8px">If hot → Telegram message (runs 2 times)</div><div class="rows">
+      <div class="rowitem hot"><span>Meera</span><span>sent</span></div>
+      <div class="rowitem hot"><span>Sana</span><span>sent</span></div>
+    </div></div>
+  </div>
+  <div class="grid cols-2" style="margin-top:18px">
+    <div class="card"><h3>What people see</h3><p class="small">A small note under each step: “Ran 3 times”. In reports, one row per item, so nothing is hidden.</p></div>
+    <div class="card"><h3>Why not a single object</h3><p class="small">Simpler to build, but it cannot handle a list without special loop steps. Anything that reads a sheet or a list of orders needs one. I recommend items.</p></div>
+  </div>
+</section>
+
+<section id="connections">
+  <div class="head">
+    <h2>Connections: sign in to an app once</h2>
+    <p class="lead">A Connections page where people add accounts one time. Steps then offer a dropdown of their connected accounts. Secrets are stored encrypted, never shown again, and never written into run reports.</p>
+  </div>
+  <div class="grid cols-3" id="conns"></div>
+  <div class="card" style="margin-top:14px;display:grid;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>The Connections screen</h3><span class="tag">Add account</span></div>
+    <div class="conn"><span><strong>Email (SMTP)</strong><br><span class="small">orders@asha-shop.in · used by 3 workflows</span></span><span class="tag ok">Connected</span></div>
+    <div class="conn"><span><strong>Telegram</strong><br><span class="small">Alert bot · used by 1 workflow</span></span><span class="tag ok">Connected</span></div>
+    <div class="conn"><span><strong>Google</strong><br><span class="small">Needed by “Add orders to a sheet”</span></span><span class="tag warn">Reconnect</span></div>
+    <div class="conn"><span><strong>Gemini (AI)</strong><br><span class="small">Built in · 38 of 200 uses today</span></span><span class="tag plain">Built in</span></div>
+    <p class="small">Each row says which workflows use it. A secret is shown only as dots after saving. “Reconnect” appears before a workflow fails, not after.</p>
+  </div>
+</section>
+
+<section id="engine">
+  <div class="head">
+    <h2>How it runs</h2>
+    <p class="lead">Four parts. Things that start a workflow come in on the left, the engine runs the steps, and everything that happened is saved so people can read it in reports.</p>
+  </div>
+  <div class="arch">
+    <div class="card"><h3>Ways in</h3><ul><li>Webhook address per workflow</li><li>Timer that checks schedules, sheets and email every minute</li><li>Hosted forms</li><li>Chatbot events</li><li>Run now button</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>Engine</h3><ul><li>Reads the workflow</li><li>Runs each step for each item</li><li>Follows yes or no branches</li><li>Follows “if it fails” lines</li><li>Time limits and loop protection</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>Step runners</h3><ul><li>One small file per step type</li><li>Uses saved connections</li><li>Outside web calls are checked so they cannot reach private addresses</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>Run history</h3><ul><li>Every run and every step</li><li>Input, output, errors, time</li><li>Dashboard, reports, CSV export</li></ul></div>
+  </div>
+  <div class="grid cols-2" style="margin-top:14px">
+    <div class="card"><h3>Limits of the free setup</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px"><li>Google accounts work for up to about 100 test users until Google approves the app, and must be reconnected weekly.</li><li>WhatsApp needs Meta business approval. Telegram needs nothing.</li><li>Free Gemini has request limits, so each business gets a fair-use cap.</li><li>Waiting for days needs a job queue. Short delays do not.</li></ul></div>
+    <div class="card"><h3>Safety</h3><ul class="small" style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px"><li>Every business sees only its own workflows and runs.</li><li>Webhook addresses are long secrets with a request limit and a size limit.</li><li>Web request steps cannot call internal or private addresses.</li><li>Hourly cap on automatic runs per business.</li></ul></div>
+  </div>
+</section>
+
+<section id="phases">
+  <div class="head">
+    <h2>Build order</h2>
+    <p class="lead">Each phase ends with something people can really use, so we can check it before building more.</p>
+  </div>
+  <div class="phases" id="phaseList"></div>
+</section>
+
+<section id="later">
+  <div class="head">
+    <h2>Coming later</h2>
+    <p class="lead">The design leaves room for more apps. Each new app is added as one self-contained folder: its triggers, its steps and the kind of connection it needs. Nothing else in Flows has to change.</p>
+  </div>
+  <div class="grid cols-3">
+    <div class="card"><h3>WhatsApp</h3><p class="small">Message received as a trigger, send message and send template as steps. Needs Meta business approval, and WhatsApp only allows pre-approved templates outside a 24-hour chat window, which fits our Templates feature. Tested first in Meta’s sandbox.</p></div>
+    <div class="card"><h3>Instagram and Messenger</h3><p class="small">Message received and reply. Same Meta approval as WhatsApp, so they are added together.</p></div>
+    <div class="card"><h3>Payments and shops</h3><p class="small">Razorpay, Stripe, Shopify and WooCommerce: “payment received” and “order created” triggers, so a store does not need its own webhook code.</p></div>
+    <div class="card"><h3>Calendars and mail</h3><p class="small">Google Calendar (new event, create event), Outlook and Microsoft 365 mail and calendar.</p></div>
+    <div class="card"><h3>Notes, tables and CRMs</h3><p class="small">Notion, Airtable, HubSpot and Zoho: new record as a trigger, create or update record as steps.</p></div>
+    <div class="card"><h3>SMS and calls</h3><p class="small">Send SMS and make or receive calls through a provider, once there is demand.</p></div>
+  </div>
+</section>
+
+<section id="reuse">
+  <div class="head">
+    <h2>What we keep and what changes</h2>
+    <p class="lead">Most of what is already built carries over. The chat-specific parts move out of the core.</p>
+  </div>
+  <div class="grid cols-2">
+    <div class="card keep"><h3><span class="tag ok">Keep</span></h3><ul>
+      <li>The step runner: branches, error lines, time limits, loop protection</li>
+      <li>Run history, dashboard and reports, including CSV export</li>
+      <li>Canvas, step library and the slide-in settings panel</li>
+      <li>Manual, Schedule and Webhook triggers and the timer</li>
+      <li>Problem checking that points at the broken step</li>
+      <li>The test suites</li>
+    </ul></div>
+    <div class="card change"><h3><span class="tag warn">Change</span></h3><ul>
+      <li>Move the four chat triggers out of the core into a “Chatbot” app</li>
+      <li>Remove the hooks inside the chat engine; the chatbot publishes its events to Flows instead</li>
+      <li>Pass lists of items between steps instead of one object</li>
+      <li>Add the connections vault</li>
+      <li>Add data picker with real sample data and single-step testing</li>
+      <li>Add business-wide templates (email, message, AI instruction)</li>
+      <li>Add a Recipes page and plain-language names in the screens</li>
+      <li>Replace the limited step list with the full catalogue</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="decisions">
+  <div class="head">
+    <h2>Decisions I need from you</h2>
+    <p class="lead">My recommendation is highlighted in each. Tell me which to change.</p>
+  </div>
+  <div class="grid cols-2" id="decisionList"></div>
+  <div class="card" style="margin-top:14px"><h3><span class="tag ok">Decided</span> Templates</h3><p class="small" style="margin-top:8px">Templates belong to the business, not to one workflow. A step warns before running when its template uses a field the workflow does not have.</p></div>
+  <div class="card" style="margin-top:14px"><h3><span class="tag ok">Decided</span> Audience and goal</h3><p class="small" style="margin-top:8px">First user: a small business owner. Tasks to cover first: website orders, leads and enquiries, customer messages, and email handling. Goal: a polished portfolio piece first, solid enough for real users later. The look matches Replyly.</p></div>
+</section>
+
+<footer>This page is a plan. Nothing here is built until you approve it, and it will change as we decide the questions above.</footer>
+</div>
+
+<script>
+(function () {
+  var ICONS = {
+    play: "M7 4l12 8-12 8z",
+    clock: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+    link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+    form: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
+    sheet: "M5 4h14v16H5zM5 10h14M5 15h14M11 4v16",
+    mail: "M4 6h16v12H4zM4 7l8 6 8-6",
+    chat: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z",
+    send: "M21 3L10 14M21 3l-7 18-4-8-8-4z",
+    hash: "M5 9h14M5 15h14M10 4L8 20M16 4l-2 16",
+    globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
+    branch: "M6 3v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9",
+    switch: "M4 12h6l4-6h6M10 12l4 6h6",
+    filter: "M3 5h18l-7 8v6l-4 2v-8z",
+    merge: "M5 4v5a5 5 0 0 0 5 5h9M19 14l-3-3M19 14l-3 3M5 20v-6",
+    hourglass: "M6 3h12M6 21h12M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4",
+    braces: "M8 4c-2 0-3 1-3 3v2c0 1-1 2-2 3 1 1 2 2 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1 1 2 2 3-1 1-2 2-2 3v2c0 2-1 3-3 3",
+    spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"
+  };
+  function svg(name) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICONS[name] || ICONS.braces) + '"/></svg>';
+  }
+  function node(cat, icon, title, kind, sum, opts) {
+    opts = opts || {};
+    return '<div class="node cat-' + cat + '">' + (opts.ok ? '<span class="ok">✓</span>' : '') +
+      '<span class="ico">' + svg(icon) + '</span><div class="txt"><div class="name">' + title + '</div><div class="kind">' + kind + '</div>' +
+      (sum ? '<div class="sum">' + sum + '</div>' : '') + '</div></div>';
+  }
+  document.querySelectorAll('[data-icon]').forEach(function (el) { el.innerHTML = svg(el.getAttribute('data-icon')); });
+
+  // ---- three lanes ----
+  var lanes = [
+    { cat: 'trigger', title: 'Triggers', blurb: 'What starts a workflow.', items: [
+      ['link', 'Webhook', 'A website or app calls your address'], ['sheet', 'Google Sheets', 'A new row is added'],
+      ['mail', 'Gmail', 'A matching email arrives'], ['form', 'Form', 'Someone submits your form'],
+      ['clock', 'Schedule', 'Every hour, or daily at 9:00'], ['chat', 'Chatbot', 'A chat is handed to a human']] },
+    { cat: 'logic', title: 'Decide and shape', blurb: 'Branch, filter, wait, and prepare data.', items: [
+      ['branch', 'If / else', 'Total is over 5000?'], ['switch', 'Switch', 'Pick one of several paths'],
+      ['filter', 'Filter', 'Keep only matching items'], ['hourglass', 'Delay', 'Wait before the next step'],
+      ['braces', 'Set fields', 'Build the values you need'], ['spark', 'AI', 'Write, sort or extract with Gemini']] },
+    { cat: 'action', title: 'Actions', blurb: 'What the workflow does in other apps.', items: [
+      ['mail', 'Send email', 'From Gmail or any email account'], ['sheet', 'Google Sheets', 'Add or update a row'],
+      ['send', 'Telegram', 'Message you or a customer'], ['hash', 'Slack or Discord', 'Post to a channel'],
+      ['globe', 'HTTP request', 'Call any other service'], ['chat', 'Chatbot', 'Add knowledge, send a reply']] }
+  ];
+  document.getElementById('lanes').innerHTML = lanes.map(function (l) {
+    return '<div class="lane card cat-' + l.cat + '"><h3><span class="tag" style="background:color-mix(in srgb,var(--cc) 14%,var(--surface));color:var(--cc)">' + l.title + '</span></h3><p>' + l.blurb + '</p>' +
+      l.items.map(function (i) { return node(l.cat, i[0], i[1], '', i[2]); }).join('') + '</div>';
+  }).join('');
+
+  // ---- worked example ----
+  var steps = [
+    { node: node('trigger', 'link', 'New website order', 'Webhook', 'Waits for the website to call', { ok: true }),
+      data: '<span class="k">customer</span>: {\n  <span class="k">name</span>: <span class="s">"Asha Rao"</span>,\n  <span class="k">email</span>: <span class="s">"asha@example.com"</span>\n},\n<span class="k">items</span>: [ ... 3 items ],\n<span class="k">total</span>: 6400', cap: 'The website sends this when an order is placed.' },
+    { node: node('logic', 'branch', 'Big order?', 'If / else', 'Total is greater than 5000', { ok: true }),
+      data: '<span class="k">result</span>: true\n<span class="k">path</span>: <span class="s">"yes"</span>\n\n<span class="caption" style="color:var(--code-ink)">Everything from the step before is still available.</span>', cap: 'Splits the workflow into yes and no.' },
+    { node: node('ai', 'spark', 'Write a thank-you', 'AI', 'Warm thank-you for a big order', { ok: true }),
+      data: '<span class="k">text</span>: <span class="s">"Thank you, Asha!\n  Your order of ₹6,400 is\n  being packed."</span>', cap: 'Gemini writes it using the order data.' },
+    { node: node('action', 'mail', 'Email the customer', 'Send email', 'To asha@example.com', { ok: true }),
+      data: '<span class="k">sent</span>: true\n<span class="k">to</span>: <span class="s">"asha@example.com"</span>\n<span class="k">messageId</span>: <span class="s">"18c2…"</span>', cap: 'Sends the AI text as the message body.' },
+    { node: node('action', 'sheet', 'Add to orders sheet', 'Google Sheets', 'Orders · new row', { ok: true }),
+      data: '<span class="k">row</span>: 48\n<span class="k">sheet</span>: <span class="s">"Orders"</span>', cap: 'Logs the order for your records.' }
+  ];
+  document.getElementById('flow').innerHTML = steps.map(function (s, i) {
+    return '<div class="step"><div class="num">Step ' + (i + 1) + '</div>' + s.node + '<pre class="data">' + s.data + '</pre><div class="caption">' + s.cap + '</div></div>';
+  }).join('');
+
+  function line(items) { return items.join('<span class="arrow">→</span>'); }
+  document.getElementById('exB').innerHTML = line([
+    node('trigger', 'sheet', 'New lead', 'Google Sheets', 'Leads · new row'),
+    node('ai', 'spark', 'Sort the lead', 'AI', 'Hot or cold'),
+    node('logic', 'branch', 'Is it hot?', 'If / else', 'Label equals hot'),
+    node('action', 'send', 'Tell me', 'Telegram', 'Message to you')]);
+  document.getElementById('exC').innerHTML = line([
+    node('trigger', 'chat', 'Chat handed over', 'Chatbot', 'Customer needs a person'),
+    node('action', 'send', 'Alert the team', 'Telegram', 'Include the question'),
+    node('action', 'sheet', 'Log it', 'Google Sheets', 'Add a row')]);
+
+  // ---- catalogue ----
+  var catalogue = [
+    { cat: 'trigger', title: 'Triggers', blurb: 'A workflow has exactly one. It decides when the workflow starts.', head: ['Node', 'Starts when', 'Gives the next step', 'Needs', 'Phase'], rows: [
+      ['Manual', 'You press Run now', 'Your test data', 'Nothing', '1'],
+      ['Schedule', 'Every few minutes or hours, or daily at a time', 'The time it fired', 'Nothing', '3'],
+      ['Webhook', 'A website or app calls the workflow’s private address', 'The data it sent', 'Nothing', '1'],
+      ['Form', 'Someone submits a form we host for you', 'The answers', 'Nothing', '3'],
+      ['Google Sheets: new row', 'A row is added to a sheet you pick', 'The row’s cells', 'Google account', '5'],
+      ['Email inbox (IMAP)', 'A matching email arrives in any mailbox', 'From, subject, body', 'Email account with an app password', '3'],
+      ['Gmail: new email', 'A matching email arrives', 'From, subject, body', 'Google account', '5'],
+      ['Chatbot events', 'A chat is handed over, a new chat starts, a message has a word, or the bot cannot answer', 'Chat details', 'A Replyly chatbot', '1'],
+      ['Telegram: message', 'Someone messages your Telegram bot', 'Text and sender', 'Telegram bot token', '6'],
+      ['WhatsApp: message', 'A customer messages your number', 'Text and sender', 'Meta business approval', 'Later']] },
+    { cat: 'logic', title: 'Logic and data', blurb: 'No outside app needed. These shape the flow.', head: ['Node', 'What it does', 'Outcomes', 'Needs', 'Phase'], rows: [
+      ['If / else', 'Checks a condition', 'yes, no', 'Nothing', '1'],
+      ['Set fields', 'Builds or renames values for later steps', 'next', 'Nothing', '1'],
+      ['Switch', 'Sends each item down one of several paths', 'one per case', 'Nothing', '4'],
+      ['Filter', 'Keeps only items that match', 'next', 'Nothing', '4'],
+      ['Merge', 'Joins paths back into one', 'next', 'Nothing', '4'],
+      ['Delay', 'Waits seconds or minutes, later days', 'next', 'Nothing (days need a queue)', '3, 7'],
+      ['Format', 'Dates, numbers and text in a readable form', 'next', 'Nothing', '4'],
+      ['Stop with a message', 'Ends the run with a clear reason', 'none', 'Nothing', '4']] },
+    { cat: 'ai', title: 'AI', blurb: 'One AI step with a few simple modes. Gemini by default.', head: ['Node', 'What it does', 'Gives the next step', 'Needs', 'Phase'], rows: [
+      ['Ask AI', 'Writes text from your instructions and the data so far', 'text', 'Nothing (built in)', '2'],
+      ['Sort a message', 'Picks one label, such as order, complaint or question', 'label, reason', 'Nothing (built in)', '2'],
+      ['Pull out fields', 'Turns free text into fields like name, phone, item', 'the fields', 'Nothing (built in)', '2'],
+      ['Summarise', 'Shortens a long text', 'text', 'Nothing (built in)', '4'],
+      ['Ask my chatbot', 'Answers from a Replyly bot’s knowledge', 'answer, confidence', 'A Replyly chatbot', '6']] },
+    { cat: 'action', title: 'Actions', blurb: 'What the workflow does in the outside world.', head: ['Node', 'What it does', 'Gives the next step', 'Needs', 'Phase'], rows: [
+      ['HTTP request', 'Calls any web service (GET, POST and so on)', 'status, body', 'Optional key', '3'],
+      ['Send email', 'Sends from any email account (SMTP)', 'sent, message id', 'Email account', '1'],
+      ['Notify me', 'Sends the owner a short alert by email, later also Telegram or WhatsApp', 'sent', 'Nothing', '1'],
+      ['Telegram: send', 'Sends a message from your bot', 'message id', 'Telegram bot token', '3'],
+      ['Respond to webhook', 'Sends a reply back to whoever called', 'none', 'Nothing', '4'],
+      ['Slack or Discord', 'Posts to a channel', 'sent', 'Channel address', '4'],
+      ['Google Sheets: add or update row', 'Writes to a sheet', 'row number', 'Google account', '5'],
+      ['Gmail: send', 'Sends from Gmail', 'sent, message id', 'Google account', '5'],
+      ['Chatbot actions', 'Add knowledge, send a reply into a chat', 'result', 'A Replyly chatbot', '6'],
+      ['WhatsApp: send', 'Sends a WhatsApp message', 'message id', 'Meta business approval', 'Later']] }
+  ];
+  document.getElementById('catalogueBody').innerHTML = catalogue.map(function (c) {
+    return '<div class="cat cat-' + c.cat + '"><h3><i></i>' + c.title + '</h3><div class="small">' + c.blurb + '</div><div class="table"><table><thead><tr>' +
+      c.head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      c.rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="setup">' + r[3] + '</td><td><span class="tag plain">' + r[4] + '</span></td></tr>'; }).join('') +
+      '</tbody></table></div></div>';
+  }).join('');
+
+  // ---- connections ----
+  var conns = [
+    ['mail', 'Google', 'Sign in with Google once. Used by Sheets and Gmail.', 'OAuth, test mode first'],
+    ['mail', 'Email (SMTP)', 'Any email provider, with an app password.', 'Host, port, user, password'],
+    ['send', 'Telegram', 'Create a bot with BotFather in two minutes.', 'Bot token'],
+    ['hash', 'Slack and Discord', 'Paste the channel’s webhook address.', 'Webhook address'],
+    ['spark', 'Gemini (AI)', 'Built in, no setup. Optionally use your own key for more room.', 'None, or your own key'],
+    ['chat', 'Replyly chatbot', 'Pick one of your bots. Same login, no keys.', 'None']
+  ];
+  document.getElementById('conns').innerHTML = conns.map(function (c) {
+    return '<div class="card" style="display:grid;gap:8px"><div style="display:flex;align-items:center;gap:10px"><span class="node cat-action" style="padding:0;border:0;background:none;width:auto"><span class="ico" style="width:34px;height:34px">' + svg(c[0]) + '</span></span><h3>' + c[1] + '</h3></div><p class="small">' + c[2] + '</p><span class="tag plain" style="width:fit-content">' + c[3] + '</span></div>';
+  }).join('');
+
+  // ---- phases ----
+  var phases = [
+    { t: 'Foundations, built together with phase 1', list: ['Give Flows its own place, separate from the chatbot', 'Pass lists of items between steps', 'Build the vault for saved accounts, with encryption', 'Move the chat triggers into a Chatbot group and keep them working'], after: 'Nothing new shows on screen, but everything underneath is ready for the apps that follow.' },
+    { t: 'Order to email', nodes: 'Webhook with “listen for a test call”, Manual, If / else, Set fields, Send email, Notify me, and the existing chatbot triggers', list: ['Webhook address for each workflow, with a test mode', 'Connections page for an email account', '“Notify me” sends the owner a short alert with no setup'], after: 'A website can call your webhook with an order, the customer gets an email and you get an alert. A chat handed to a human can start the same kind of workflow.' },
+    { t: 'AI, templates and recipes', nodes: 'Ask AI, Sort a message, Pull out fields', list: ['Templates for email, messages and AI instructions, with starters', 'Warning when a template uses a field the workflow does not have', 'Data picker filled from real sample data, and “Test this step”', 'Recipes page with the first four recipes: confirm an order, alert me about a hot lead, tell the team when a chat needs a person, sort my inbox'], after: 'A shop owner can pick a recipe, connect an email account and switch it on without building anything.' },
+    { t: 'Timers, forms and inbox', nodes: 'Schedule, HTTP request, Telegram send, Delay (seconds and minutes), hosted Form, Email inbox (IMAP)', list: ['Timer that starts schedules and checks mailboxes every minute', 'Hosted form with a shareable link, so no webhook is needed', 'Email inbox for Gmail, Outlook and others using an app password, with no Google approval', 'Safe web calls that cannot reach private addresses'], after: 'Form submissions and incoming emails start workflows. Workflows also run on a schedule and message you on Telegram.' },
+    { t: 'More paths', nodes: 'Switch, Filter, Merge, Format, Respond to webhook, Slack or Discord, Summarise', list: ['Several paths from one step', 'A reply back to whoever called the webhook'], after: 'Workflows split into several paths and answer the caller.' },
+    { t: 'Google', nodes: 'Google Sheets (new row, add row, update row), Gmail (new email, send)', list: ['Google sign-in in test mode', 'Checks for new rows and emails every minute'], after: 'A new sheet row is sorted by AI, and orders are logged to a sheet.' },
+    { t: 'More chatbot and Telegram', nodes: 'Chatbot actions, Ask my chatbot, Telegram trigger', list: ['Add knowledge or send a reply into a chat', 'Answer from a Replyly bot’s knowledge'], after: 'The chatbot and Flows work together or on their own.' },
+    { t: 'Reliable and shareable', nodes: 'Waits of hours and days', list: ['Job queue so waits survive restarts', 'Retries and an error workflow', 'Template gallery, duplicate, import and export', 'WhatsApp, Instagram and other apps follow'], after: 'Workflows survive restarts and long waits, and can be copied between accounts.' }
+  ];
+  document.getElementById('phaseList').innerHTML = phases.map(function (p, i) {
+    return '<div class="phase"><div class="n">' + i + '</div><div class="card"><h3>' + p.t + '</h3>' + (p.nodes ? '<p class="small"><strong>Nodes:</strong> ' + p.nodes + '</p>' : '') + '<ul>' + p.list.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><div class="after"><b>You can then:</b> ' + p.after.charAt(0).toLowerCase() + p.after.slice(1) + '</div></div></div>';
+  }).join('');
+
+  // ---- decisions ----
+  var decisions = [
+    { q: 'What do steps pass to each other?', opts: [['Lists of items', 'Handles sheets, orders and lists with no extra steps. A little more to explain.', true], ['One object', 'Simpler, but needs special loop steps for lists.', false]] },
+    { q: 'Where does Flows live?', opts: [['Same app and login, own section', 'No second account or deployment. Shown as a separate product.', true], ['A separate project', 'Cleaner split, but a second login and more to host.', false]] },
+    { q: 'Which apps come first?', opts: [['HTTP, email, Telegram, AI', 'Need no approval, so the whole loop works from day one.', true], ['Google first', 'Popular, but limited to test users until Google approves it.', false]] },
+    { q: 'Long waits (“wait 2 days”)', opts: [['Add a job queue in phase 5', 'A free tier is enough. Short delays work before that.', true], ['Skip long waits for now', 'Less to build, fewer use cases.', false]] },
+    { q: 'Which AI key do people use?', opts: [['Built-in Gemini with a daily cap', 'Works instantly. Optional own key for more room.', true], ['Always their own key', 'No cap to manage, but one more thing to set up.', false]] },
+    { q: 'The chat triggers already built', opts: [['Keep them as a Chatbot app', 'Same features, now one app among others.', true], ['Remove them', 'Flows has nothing chatbot-related.', false]] }
+  ];
+  document.getElementById('decisionList').innerHTML = decisions.map(function (d, i) {
+    return '<div class="card dec"><h3>' + (i + 1) + '. ' + d.q + '</h3><div class="opts">' + d.opts.map(function (o) {
+      return '<div class="opt' + (o[2] ? ' rec' : '') + '"><b>' + o[0] + (o[2] ? '<span class="tag">Recommended</span>' : '') + '</b><span class="small">' + o[1] + '</span></div>';
+    }).join('') + '</div></div>';
+  }).join('');
+
+  // ---- recipes ----
+  var recipes = [
+    { t: 'Confirm every website order', d: 'The website sends the order, the customer gets an email and you get an alert.', n: [['trigger','link','Order arrives','Website'],['action','mail','Email the customer','Send email'],['action','mail','Alert me','Notify me']], need: 'Email account' },
+    { t: 'Alert me about hot leads', d: 'A new form entry is sorted by AI. Only hot leads reach you.', n: [['trigger','form','New enquiry','Form'],['ai','spark','Hot or cold?','AI'],['logic','branch','Is it hot?','If / else'],['action','mail','Alert me','Notify me']], need: 'Email account' },
+    { t: 'Tell the team when a chat needs a person', d: 'When the chatbot hands a chat over, the team is alerted with the question.', n: [['trigger','chat','Chat handed over','Chatbot'],['action','mail','Alert the team','Notify me']], need: 'A Replyly chatbot' },
+    { t: 'Sort my inbox', d: 'Each new email is labelled by AI. Complaints and orders are forwarded to you.', n: [['trigger','mail','New email','Email inbox'],['ai','spark','What is it?','AI'],['logic','switch','Which kind?','Switch'],['action','mail','Forward to me','Send email']], need: 'Email account' }
+  ];
+  document.getElementById('recipeList').innerHTML = recipes.map(function (r) {
+    return '<div class="card mini"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>' + r.t + '</h3><span class="tag ok" style="flex:none">Use this recipe</span></div><p class="small">' + r.d + '</p><div class="flowline">' +
+      r.n.map(function (x) { return node(x[0], x[1], x[2], x[3], ''); }).join('<span class="arrow">→</span>') + '</div><p class="small">Needs: <strong>' + r.need + '</strong></p></div>';
+  }).join('');
+
+  // ---- data picker demo ----
+  var box = document.getElementById('msgbox');
+  document.querySelectorAll('[data-ins]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var c = document.createElement('span'); c.className = 'chip'; c.textContent = b.getAttribute('data-ins');
+      box.appendChild(c);
+    });
+  });
+})();
+</script>
+
+</body></html>

@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { cx } from "@/components/ui";
 
 export type FaqItem = { q: string; a: string };
 
@@ -11,32 +10,28 @@ export function Faq({ items }: { items: FaqItem[] }) {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <div className="space-y-4">
+    <div className="divide-y divide-line border-y border-line">
       {items.map((it, i) => {
         const isOpen = open === i;
         return (
           <motion.div
             key={it.q}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-            transition={{ duration: 0.5, delay: i * 0.05 }}
-            className={cx(
-              "rounded-2xl border-2 border-ink shadow-[5px_5px_0_#111] transition-colors duration-200",
-              isOpen ? "bg-pop-yellow" : "bg-white hover:bg-bg",
-            )}
+            transition={{ duration: 0.4, delay: i * 0.04 }}
           >
             <button
               type="button"
               aria-expanded={isOpen}
               onClick={() => setOpen(isOpen ? null : i)}
-              className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+              className="flex w-full items-center justify-between gap-4 py-5 text-left"
             >
-              <span className="font-display text-lg font-extrabold tracking-tight md:text-xl">{it.q}</span>
+              <span className="font-display text-lg font-semibold tracking-tight">{it.q}</span>
               <motion.span
                 animate={{ rotate: isOpen ? 45 : 0 }}
-                transition={{ type: "spring", stiffness: 400, damping: 18 }}
-                className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-ink bg-white text-xl font-extrabold leading-none"
+                transition={{ duration: 0.2 }}
+                className="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-card text-lg leading-none text-muted"
               >
                 +
               </motion.span>
@@ -50,7 +45,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
                   transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
                   className="overflow-hidden"
                 >
-                  <p className="px-6 pb-6 pr-16 font-medium leading-relaxed">{it.a}</p>
+                  <p className="pb-6 pr-12 leading-relaxed text-muted">{it.a}</p>
                 </motion.div>
               )}
             </AnimatePresence>

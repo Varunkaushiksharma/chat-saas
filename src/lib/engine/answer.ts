@@ -5,6 +5,8 @@ export type AnswerResult = {
   reply: string;
   confidence: number;
   handoff: boolean;
+  /** Why it handed off: "rule" = one of the owner's rules, "unsure" = the bot did not know. */
+  reason?: "rule" | "unsure";
 };
 
 const MAX_HISTORY = 8;
@@ -60,6 +62,7 @@ export async function answerQuestion(opts: {
       reply: "Thanks for reaching out. A team member will get back to you shortly.",
       confidence: 1,
       handoff: true,
+      reason: "rule",
     };
   }
   if (hit("forbid_topic")) {
@@ -78,7 +81,7 @@ export async function answerQuestion(opts: {
 
   // 2. Confidence gate: don't guess when the KB has nothing relevant
   if (confidence < bot.confidence_threshold) {
-    return { reply: bot.fallback_message, confidence, handoff: true };
+    return { reply: bot.fallback_message, confidence, handoff: true, reason: "unsure" };
   }
 
   // 3. Build prompt with guardrails
@@ -112,5 +115,5 @@ export async function answerQuestion(opts: {
 
   const reply = (await llm.chat({ system, messages, maxOutputTokens: 500 })).trim();
   const handoff = reply === bot.fallback_message;
-  return { reply: reply || bot.fallback_message, confidence, handoff };
+  return { reply: reply || bot.fallback_message, confidence, handoff, reason: handoff ? "unsure" : undefined };
 }

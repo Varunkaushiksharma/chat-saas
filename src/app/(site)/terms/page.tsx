@@ -10,6 +10,7 @@ export default function TermsPage() {
       title="Terms"
       updated="22 November 2026"
       intro={`${BRAND.name} is a free portfolio demo, provided as it is. It may change, go offline or lose data at any time, so please don't depend on it for a real business.`}
+      related={{ href: "/privacy", title: "Privacy", blurb: "What we store, who processes it, and how to delete it." }}
       sections={[
         {
           heading: "Using the demo",

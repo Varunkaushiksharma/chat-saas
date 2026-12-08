@@ -36,7 +36,7 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className={cx("sticky top-0 z-50 bg-white transition-all duration-300", scrolled || open ? "border-b-2 border-ink" : "border-b-2 border-transparent")}>
+    <header className={cx("sticky top-0 z-50 bg-card/75 backdrop-blur transition-all duration-300", scrolled || open ? "border-b border-line" : "border-b border-transparent")}>
       <div className={cx("mx-auto flex max-w-6xl items-center justify-between px-6 transition-all duration-300", scrolled ? "py-2.5" : "py-4")}>
         <Link href="/" aria-label="Home" onClick={() => setOpen(false)}>
           <Logo />
@@ -47,7 +47,7 @@ export function SiteHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className={cx("rounded-full px-4 py-2 text-sm font-bold transition-colors hover:bg-pop-yellow", pathname === l.href && "bg-pop-yellow")}
+              className={cx("rounded-lg px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink", pathname === l.href && "text-ink")}
             >
               {l.label}
             </Link>
@@ -58,12 +58,12 @@ export function SiteHeader() {
           {auth === "loading" && <span aria-hidden className="block h-10 w-[150px] sm:w-[210px]" />}
           {auth === "out" && (
             <>
-              <Link href="/login" className="hidden rounded-full px-4 py-2 font-bold transition-colors hover:bg-pop-green sm:block">
+              <Link href="/login" className="hidden rounded-lg px-3.5 py-2 font-medium text-muted transition-colors hover:bg-bg hover:text-ink sm:block">
                 Log in
               </Link>
               <Link
                 href="/signup"
-                className="rounded-full border-2 border-ink bg-pop-yellow px-4 py-2 font-extrabold shadow-[3px_3px_0_#111] transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_#111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                className="rounded-lg bg-brand px-4 py-2 font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.18),inset_0_1px_0_rgba(255,255,255,0.18)] transition-all hover:bg-brand-dark active:scale-[0.98]"
               >
                 Get started
               </Link>
@@ -71,12 +71,12 @@ export function SiteHeader() {
           )}
           {auth === "in" && (
             <>
-              <button type="button" onClick={signOut} className="hidden rounded-full px-4 py-2 font-bold transition-colors hover:bg-pop-pink sm:block">
+              <button type="button" onClick={signOut} className="hidden rounded-lg px-3.5 py-2 font-medium text-muted transition-colors hover:bg-bg hover:text-ink sm:block">
                 Log out
               </button>
               <Link
                 href="/dashboard"
-                className="rounded-full border-2 border-ink bg-pop-yellow px-4 py-2 font-extrabold shadow-[3px_3px_0_#111] transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_#111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                className="rounded-lg bg-brand px-4 py-2 font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.18),inset_0_1px_0_rgba(255,255,255,0.18)] transition-all hover:bg-brand-dark active:scale-[0.98]"
               >
                 Go to dashboard
               </Link>
@@ -87,7 +87,7 @@ export function SiteHeader() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="grid size-10 place-items-center rounded-full border-2 border-ink bg-white md:hidden"
+            className="grid size-10 place-items-center rounded-lg border border-line bg-card md:hidden"
           >
             <span className="relative block h-3.5 w-5">
               <span className={cx("absolute left-0 h-0.5 w-5 bg-ink transition-all", open ? "top-1.5 rotate-45" : "top-0")} />
@@ -105,20 +105,20 @@ export function SiteHeader() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden border-t-2 border-ink bg-pop-yellow md:hidden"
+            className="overflow-hidden border-t border-line bg-card md:hidden"
           >
             <div className="flex flex-col gap-1 px-6 py-4">
               {links.map((l) => (
-                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-lg font-extrabold hover:bg-white">
+                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-base font-medium hover:bg-bg">
                   {l.label}
                 </Link>
               ))}
               {auth === "in" ? (
-                <button type="button" onClick={signOut} className="rounded-xl px-3 py-2.5 text-left text-lg font-extrabold hover:bg-white">
+                <button type="button" onClick={signOut} className="rounded-lg px-3 py-2.5 text-left text-base font-medium hover:bg-bg">
                   Log out
                 </button>
               ) : (
-                <Link href="/login" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-lg font-extrabold hover:bg-white">
+                <Link href="/login" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-base font-medium hover:bg-bg">
                   Log in
                 </Link>
               )}

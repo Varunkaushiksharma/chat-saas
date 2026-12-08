@@ -32,7 +32,7 @@ const cols = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t-2 border-ink bg-white">
+    <footer className="border-t border-line bg-card">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
           <Logo />
@@ -40,11 +40,11 @@ export function SiteFooter() {
         </div>
         {cols.map((c) => (
           <div key={c.title}>
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em]">{c.title}</p>
-            <ul className="mt-4 space-y-2.5 text-sm font-semibold">
+            <p className="text-sm font-semibold">{c.title}</p>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted">
               {c.links.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="underline-offset-4 hover:underline">
+                  <Link href={l.href} className="transition-colors hover:text-ink">
                     {l.label}
                   </Link>
                 </li>
@@ -53,8 +53,8 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t-2 border-ink">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4 text-xs font-semibold text-muted">
+      <div className="border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4 text-xs text-muted">
           <p>© {BRAND.name}. A portfolio demo project. Please use sample data only.</p>
           <nav className="flex gap-5">
             <Link href="/privacy" className="underline-offset-4 hover:text-ink hover:underline">Privacy</Link>

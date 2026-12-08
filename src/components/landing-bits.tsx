@@ -19,11 +19,11 @@ export function Icon({ d, className = "" }: { d: string; className?: string }) {
   );
 }
 
-/** Flat colour button with a thick outline and a hard shadow that "presses". */
+/** Primary link-button. Pass a className to change colours (default: blue with white text). */
 export function PopLink({
   href,
   children,
-  className = "bg-pop-yellow text-ink",
+  className = "bg-brand text-white hover:bg-brand-dark",
   arrow = true,
 }: {
   href: string;
@@ -34,10 +34,10 @@ export function PopLink({
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-ink px-7 py-3.5 font-extrabold shadow-[4px_4px_0_#111] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#111] active:translate-x-1 active:translate-y-1 active:shadow-none ${className}`}
+      className={`group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-3 font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.18),inset_0_1px_0_rgba(255,255,255,0.18)] transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${className}`}
     >
       {children}
-      {arrow && <Icon d={icons.arrow} className="!size-4 transition-transform group-hover:translate-x-1" />}
+      {arrow && <Icon d={icons.arrow} className="!size-4 transition-transform group-hover:translate-x-0.5" />}
     </Link>
   );
 }

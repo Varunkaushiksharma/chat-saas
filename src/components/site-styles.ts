@@ -1,4 +1,4 @@
 // Shared class strings for the public pages (kept as full strings so Tailwind can see them).
-export const h2 = "font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] md:text-5xl";
-export const h1 = "font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] md:text-[4.2rem]";
-export const tag = "inline-block rounded-full border-2 border-ink px-4 py-1 text-xs font-extrabold uppercase tracking-[0.16em]";
+export const h2 = "font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] md:text-[2.5rem]";
+export const h1 = "font-display text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.024em] md:text-[3.75rem]";
+export const tag = "inline-flex items-center rounded-full border border-line bg-card px-3 py-1 text-sm font-medium text-muted";
